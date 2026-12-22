@@ -17,7 +17,9 @@ const RegisterFields = ({
     register,
     formState: { errors },
   } = useFormContext();
-
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
   const inputClass =
     "w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-100";
 
@@ -92,11 +94,11 @@ const RegisterFields = ({
                     <div className="h-44 w-44 overflow-hidden rounded-lg border border-slate-300 bg-slate-50 sm:h-48 sm:w-48">
                       {preview ? (
                         <img
-                          src={
-                            preview?.startsWith("blob:")
-                              ? preview
-                              : `https://acrapi.disgenservices.in${preview}`
-                          }
+                         src={
+  preview?.startsWith("blob:") || preview?.startsWith("http")
+    ? preview
+    : `${apiBaseUrl}${preview?.startsWith("/") ? "" : "/"}${preview || ""}`
+}
                           alt="Profile Preview"
                           className="h-full w-full object-cover"
                         />

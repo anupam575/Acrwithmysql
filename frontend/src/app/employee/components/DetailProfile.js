@@ -8,8 +8,16 @@ import API from "../../../utils/axiosInstance";
 // Backend base URL — hardcoded directly, NO env variable.
 // Deployment ke waqt yahin pe manually badalna hoga (e.g. prod
 // backend domain).
-const BACKEND_URL = "http://localhost:4000";
+const FILE_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 
+const getFileUrl = (path) => {
+  if (!path) return "";
+  if (/^(https?:|blob:|data:)/i.test(path)) return path;
+
+  return `${FILE_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+};
 export default function DetailProfiling({ userId }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -100,11 +108,9 @@ export default function DetailProfiling({ userId }) {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="relative shrink-0">
                   <img
-                    src={
-                      user.recentPhotograph?.url
-                        ? `${BACKEND_URL}${user.recentPhotograph.url}`
-                        : "/profile.png"
-                    }
+                   src={
+  getFileUrl(user.recentPhotograph?.url) || "/profile.png"
+}
                     alt="profile"
                     className="h-24 w-24 rounded-lg border-2 border-white/30 object-cover shadow-md sm:h-28 sm:w-28"
                   />
@@ -165,8 +171,7 @@ export default function DetailProfiling({ userId }) {
                 value={
                   user.officerSignature?.url ? (
                     <img
-                      src={`${BACKEND_URL}${user.officerSignature.url}`}
-                      alt="Officer Signature"
+src={getFileUrl(user.officerSignature.url)}                      alt="Officer Signature"
                       className="inline-block h-auto w-28 rounded-md border border-slate-200 bg-white p-2"
                     />
                   ) : (

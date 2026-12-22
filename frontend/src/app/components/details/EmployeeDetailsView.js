@@ -2,6 +2,19 @@ import React from "react";
 import useEmployeeDetails from "./useEmployeeDetails";
 import useActiveTab from "./useActiveTab";
 
+// .env: NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1
+// Uploads /api/v1 ke bahar serve hoti hain, isliye /api/v1 hata dete hain.
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
+
+const getFileUrl = (file) => {
+  const raw = typeof file === "string" ? file : file?.url;
+  if (!raw) return null;
+  if (/^(https?:|blob:|data:)/i.test(raw)) return raw;
+  return `${BACKEND_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+};
+
 const InfoCard = ({ title, value }) => {
   return (
     <div className="min-w-0 rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-300 hover:bg-white">
@@ -125,6 +138,7 @@ export default function EmployeeDetailsViewing({ employeeId }) {
   }
 
   const activeData = employeeData[activeTab]; // ⭐ MAIN LOGIC
+  const signatureUrl = getFileUrl(activeData?.officerSignature);
 
   return (
     <div className="min-h-screen bg-slate-100 px-2 py-3 sm:px-4 sm:py-5 lg:px-6">
@@ -179,7 +193,7 @@ export default function EmployeeDetailsViewing({ employeeId }) {
           <div className="flex gap-3 overflow-x-auto p-3 sm:p-4">
             {employeeData?.map((item, index) => (
               <button
-                key={item?._id || index}
+                key={item?._id || item?.id || index}
                 onClick={() => setActiveTab(index)}
                 className={`min-w-[235px] rounded-md border p-3 text-left transition ${
                   activeTab === index
@@ -317,7 +331,7 @@ export default function EmployeeDetailsViewing({ employeeId }) {
                 <div className="space-y-3">
                   {activeData.tasks.map((task, index) => (
                     <div
-                      key={task._id || index}
+                      key={task._id || task.task_id || index}
                       className="overflow-hidden rounded-md border border-slate-200 bg-slate-50"
                     >
                       <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2.5">
@@ -431,9 +445,9 @@ export default function EmployeeDetailsViewing({ employeeId }) {
                 />
 
                 <div className="flex min-h-28 items-center justify-center rounded-md border border-slate-300 bg-slate-50 p-3">
-                  {activeData?.officerSignature?.url ? (
+                  {signatureUrl ? (
                     <img
-                      src={`http://localhost:4000${activeData.officerSignature.url}`}
+                      src={signatureUrl}
                       alt="Reporting Officer Signature"
                       className="max-h-24 max-w-full object-contain"
                     />

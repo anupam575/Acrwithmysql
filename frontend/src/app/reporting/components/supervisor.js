@@ -59,7 +59,16 @@ function useSupervisor(employeeId) {
 export default function SupervisorDetailsViewing({ employeeId }) {
   const { employeeData, loading, error } =
     useSupervisor(employeeId);
+const FILE_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 
+const getFileUrl = (path) => {
+  if (!path) return "";
+  if (/^(https?:|blob:|data:)/i.test(path)) return path;
+
+  return `${FILE_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+};
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-100 px-4 py-10">
@@ -265,7 +274,7 @@ export default function SupervisorDetailsViewing({ employeeId }) {
             <div className="mx-auto flex min-h-48 w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5">
               {employeeData?.officerSignature?.url ? (
                 <img
-                  src={`http://localhost:4000${employeeData.officerSignature.url}`}
+src={getFileUrl(employeeData.officerSignature.url)}
                   alt="Officer Signature"
                   className="max-h-44 w-auto max-w-full object-contain"
                 />

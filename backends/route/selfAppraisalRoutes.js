@@ -10,99 +10,76 @@ import {
   updateSelfAppraisal,
   deleteSelfAppraisal,
   getReportingOfficers,
-    viewEmployeeDetail,
-    viewapprisalDetails
-
+  viewEmployeeDetail,
+  viewapprisalDetails,
 } from "../controller/selfAppraisalController.js";
 
 import { isAuthenticatedUser } from "../middleware/auth.js";
-import upload from "../middleware/upload.js"; // Multer middleware
+import upload from "../middleware/upload.js";
 
 const router = express.Router();
 
-/* =========================
-   CREATE SELF APPRAISAL
-========================= */
+const uploadSignature = upload.fields([
+  { name: "officerSignature", maxCount: 1 },
+]);
 
+// CREATE SELF APPRAISAL
 router.post(
-  "/create",upload.fields([
-    { name: "officerSignature", maxCount: 1 },
-  ]), 
+  "/create",
   isAuthenticatedUser,
+  uploadSignature,
   createSelfAppraisal
 );
 
+// VIEW APPRAISAL
 router.get("/view/:appraisalId", viewapprisalDetails);
 
-/* =========================
-   VIEW EMPLOYEE DETAILS
-========================= */
-
+// VIEW EMPLOYEE DETAILS
 router.get(
   "/viewer/:employeeId",
-    isAuthenticatedUser,
-
+  isAuthenticatedUser,
   viewEmployeeDetails
 );
 
-
-
 router.get(
   "/views/:employeeId",
-
   viewEmployeeDetail
 );
 
-/* =========================
-   REPORTING OFFICERS
-   (IMPORTANT: keep before /:id)
-========================= */
-
+// REPORTING OFFICERS
 router.get(
   "/reporting-officers",
-    isAuthenticatedUser,
-
+  isAuthenticatedUser,
   getReportingOfficers
 );
 
-/* =========================
-   GET ALL SELF APPRAISALS
-========================= */
-
+// GET ALL SELF APPRAISALS
 router.get(
   "/all",
   isAuthenticatedUser,
   getAllSelfAppraisals
 );
 
-/* =========================
-   GET SINGLE SELF APPRAISAL
-========================= */
-
-router.get(
-  "/:id",
-  isAuthenticatedUser,
-  getSingleSelfAppraisal
-);
-
-/* =========================
-   UPDATE SELF APPRAISAL
-========================= */
-
+// UPDATE SELF APPRAISAL
 router.put(
   "/update/:id",
   isAuthenticatedUser,
+  uploadSignature,
   updateSelfAppraisal
 );
 
-/* =========================
-   DELETE SELF APPRAISAL
-========================= */
-
+// DELETE SELF APPRAISAL
 router.delete(
   "/delete/:id",
   isAuthenticatedUser,
   deleteSelfAppraisal
+);
+
+// GET SINGLE SELF APPRAISAL
+router.get(
+  "/:id",
+  isAuthenticatedUser,
+  getSingleSelfAppraisal
 );
 
 export default router;

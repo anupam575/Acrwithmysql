@@ -35,7 +35,16 @@ const unwrap = (v) => {
 
   return v;
 };
+const FILE_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 
+const getFileUrl = (path) => {
+  if (!path) return "";
+  if (/^(https?:|blob:|data:)/i.test(path)) return path;
+
+  return `${FILE_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+};
 /**
  * Safe text for JSX: never lets a raw object reach React
  * (this is what caused React error #31).
@@ -391,10 +400,10 @@ export default function EmployeeDetailsViewing({ employeeId }) {
                 <>
                   <div className="flex min-h-40 w-full max-w-lg items-center justify-center rounded-lg border border-slate-200 bg-white p-4">
                     <img
-                      src={`http://localhost:4000${employeeData.officerSignature.url}`}
-                      alt="Reporting Officer Signature"
-                      className="max-h-40 w-auto max-w-full object-contain"
-                    />
+  src={getFileUrl(employeeData.officerSignature.url)}
+  alt="Reporting Officer Signature"
+  className="max-h-40 w-auto max-w-full object-contain"
+/>
                   </div>
 
                   <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">

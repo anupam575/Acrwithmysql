@@ -6,8 +6,9 @@ import { ArrowLeft } from "lucide-react";
 import { ShieldCheck, UserCheck } from "lucide-react";
 
 // 🔧 Backend base URL (hardcoded, no env variable used)
-const BACKEND_URL = "http://localhost:4000";
-
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 const handleBack = () => {
     setActiveForm(null);
     setSelectedCategory(null);
@@ -37,9 +38,9 @@ export function useObjectUrl(file) {
       if (rawUrl) {
         // Agar backend already full URL de raha hai to wahi use karo,
         // warna hardcoded backend URL ke saath prefix laga do
-        const fullUrl = rawUrl.startsWith("http")
-          ? rawUrl
-          : `${BACKEND_URL}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+      const fullUrl = /^(https?:|blob:|data:)/i.test(rawUrl)
+  ? rawUrl
+  : `${BACKEND_URL}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
         setUrl(fullUrl);
       } else {
         setUrl(null);

@@ -5,15 +5,19 @@ const safeArray = (arr) => Array.isArray(arr) ? arr : [];
 // Backend base URL — hardcoded directly, NO env variable.
 // Deployment ke waqt yahin pe manually badalna hoga (e.g. prod
 // backend domain).
-const BASE_URL = "http://localhost:4000";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 
+  
 const mapFile = (file) => {
   if (!file) return null;
 
-  const buildUrl = (url) => {
-    if (!url) return "";
-    if (url.startsWith("http")) return url;
-    return `${BASE_URL}${url.startsWith("/") ? url : "/" + url}`;
+  const buildUrl = (value) => {
+    if (!value) return "";
+    if (/^(https?:|blob:|data:)/i.test(value)) return value;
+
+    return `${BASE_URL}${value.startsWith("/") ? "" : "/"}${value}`;
   };
 
   if (typeof file === "string") {
@@ -27,15 +31,13 @@ const mapFile = (file) => {
   }
 
   return {
-    url: buildUrl(file.url),
+    url: buildUrl(file.url || file.path),
     public_id: file.public_id || "",
     originalName: file.originalName || "",
     mimeType: file.mimeType || "",
     size: file.size || null,
   };
 };
-
-
 
 export const employeeDTO = (d = {}) => {
   return {

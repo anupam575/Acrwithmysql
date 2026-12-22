@@ -24,8 +24,10 @@ export default function EditSupervisor() {
       higherAchievements: "",
       place: "",
       date: "",
-      signature: "",
+      name: "",
+      designation: "",
       financialYear: "",
+      officerSignature: null,
     },
   });
 
@@ -45,40 +47,24 @@ export default function EditSupervisor() {
     try {
       setLoading(true);
 
-      const res = await API.get(
-        `/supervisors/${supervisorId}`
-      );
+      const res = await API.get(`/supervisors/${supervisorId}`);
 
       if (res?.data?.success) {
-        const supervisorData =
-          res.data.data;
+        const supervisorData = res.data.data;
 
         reset({
-          tasks:
-            supervisorData?.tasks || "",
-          achievements:
-            supervisorData?.achievements ||
-            "",
-          shortfalls:
-            supervisorData?.shortfalls ||
-            "",
-            name: supervisorData?.name || "",
-  designation: supervisorData?.designation || "",
+          tasks: supervisorData?.tasks || "",
+          achievements: supervisorData?.achievements || "",
+          shortfalls: supervisorData?.shortfalls || "",
+          higherAchievements: supervisorData?.higherAchievements || "",
+          name: supervisorData?.name || "",
+          designation: supervisorData?.designation || "",
+          place: supervisorData?.place || "",
+          date: supervisorData?.date?.split("T")[0] || "",
+          financialYear: supervisorData?.financialYear || "",
 
-          higherAchievements:
-            supervisorData?.higherAchievements ||
-            "",
-          place:
-            supervisorData?.place || "",
-          date:
-            supervisorData?.date
-              ?.split("T")[0] || "",
-          signature:
-            supervisorData?.signature ||
-            "",
-          financialYear:
-            supervisorData?.financialYear ||
-            "",
+          // Purani saved signature ka object ({ url, public_id, ... }) preview ke liye
+          officerSignature: supervisorData?.officerSignature || null,
         });
       }
     } catch (error) {
@@ -89,52 +75,53 @@ export default function EditSupervisor() {
           "Failed to fetch supervisor appraisal"
       );
 
-      router.push(
-        "/employee/allapprisal"
-      );
+      router.push("/employee/allapprisal");
     } finally {
       setLoading(false);
     }
   };
 
-  const onSubmit = async (
-    formData
-  ) => {
+  const onSubmit = async (formData) => {
     try {
-      const payload = {
+      const fields = {
         tasks: formData.tasks,
         name: formData.name,
         designation: formData.designation,
-        achievements:
-          formData.achievements,
-        shortfalls:
-          formData.shortfalls,
-        higherAchievements:
-          formData.higherAchievements,
+        achievements: formData.achievements,
+        shortfalls: formData.shortfalls,
+        higherAchievements: formData.higherAchievements,
         place: formData.place,
         date: formData.date,
-        signature:
-          formData.signature,
-        financialYear:
-          formData.financialYear,
+        financialYear: formData.financialYear,
       };
 
-      const res = await API.put(
-        `/supervisors/${supervisorId}`,
-        payload
-      );
+      // ================= MULTIPART FORM DATA =================
+      const submitData = new FormData();
+
+      Object.entries(fields).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          submitData.append(key, value);
+        }
+      });
+
+      // ================= OFFICER SIGNATURE =================
+      // Sirf naya select kiya hua File bhejo.
+      // Purani saved image object hoti hai, use bhejne ki zaroorat nahi.
+      const signature = formData.officerSignature;
+
+      if (signature instanceof File) {
+        submitData.append("officerSignature", signature);
+      } else if (signature?.[0] instanceof File) {
+        submitData.append("officerSignature", signature[0]);
+      }
+
+      const res = await API.put(`/supervisors/${supervisorId}`, submitData);
 
       if (res?.data?.success) {
-        toast.success(
-          "Supervisor Appraisal Updated Successfully"
-        );
-
-        reset(payload);
+        toast.success("Supervisor Appraisal Updated Successfully");
 
         setTimeout(() => {
-          router.push(
-            "/employee/allapprisal"
-          );
+          router.push("/employee/allapprisal");
         }, 1000);
       }
     } catch (error) {
@@ -158,28 +145,14 @@ export default function EditSupervisor() {
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={handleSubmit(
-          onSubmit
-        )}
+        onSubmit={handleSubmit(onSubmit)}
         className="p-6 space-y-4"
       >
+        {/* Submit button Supervisor component ke andar already hai */}
         <Supervisor
           isEdit={true}
-          isSubmitting={
-            isSubmitting
-          }
+          isSubmitting={isSubmitting}
         />
-
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={
-              isSubmitting
-            }
-          >
-           
-          </button>
-        </div>
       </form>
     </FormProvider>
   );

@@ -3,6 +3,19 @@
 import { useEffect, useState } from "react";
 import API from "../../../utils/axiosInstance";
 
+// .env: NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1
+// Uploads /api/v1 ke bahar serve hoti hain, isliye /api/v1 hata dete hain.
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
+
+const getFileUrl = (file) => {
+  const raw = typeof file === "string" ? file : file?.url;
+  if (!raw) return null;
+  if (/^(https?:|blob:|data:)/i.test(raw)) return raw;
+  return `${BACKEND_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+};
+
 export default function Reviewing({ employeeId }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -122,7 +135,7 @@ export default function Reviewing({ employeeId }) {
           <div className="grid gap-3 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
         {reviews.map((review, index) => (
           <div
-            key={review._id}
+            key={review._id ?? review.id ?? index}
             className={`rounded-md border p-4 transition ${
               selectedReview?._id === review._id
                 ? "border-blue-800 bg-blue-50 ring-1 ring-blue-200"
@@ -273,9 +286,9 @@ export default function Reviewing({ employeeId }) {
 
                   <div className="mt-3 flex min-h-28 items-center justify-center rounded-md border border-dashed border-slate-300 bg-slate-50 p-3">
 
-                    {selectedReview?.officerSignature?.url ? (
+                    {getFileUrl(selectedReview?.officerSignature) ? (
                       <img
-                        src={`http://localhost:4000${selectedReview.officerSignature.url}`}
+                        src={getFileUrl(selectedReview.officerSignature)}
                         alt="Signature"
                         className="h-auto max-h-40 w-auto object-contain"
                       />

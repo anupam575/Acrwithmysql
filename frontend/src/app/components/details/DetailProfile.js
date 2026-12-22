@@ -30,7 +30,16 @@ export default function DetailProfiling({ userId }) {
       setLoading(false);
     }
   };
+const FILE_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 
+const getFileUrl = (value) => {
+  if (!value) return "";
+  if (/^(https?:|blob:|data:)/i.test(value)) return value;
+
+  return `${FILE_BASE_URL}${value.startsWith("/") ? "" : "/"}${value}`;
+};
   ////////////////////////////////////////////////////////////
 
   const formatDate = (date) => {
@@ -95,12 +104,7 @@ export default function DetailProfiling({ userId }) {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="relative shrink-0">
                   <img
-                    src={
-                      user.recentPhotograph?.url
-                        ? `http://localhost:4000${user.recentPhotograph.url}`
-                        : "/profile.png"
-                    }
-                    alt="profile"
+src={getFileUrl(user.recentPhotograph?.url) || "/profile.png"}                    alt="profile"
                     className="h-24 w-24 rounded-lg border-2 border-white/30 object-cover shadow-md sm:h-28 sm:w-28"
                   />
                   <span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-2 border-[#0b3a6f] bg-emerald-400" />
@@ -160,8 +164,8 @@ export default function DetailProfiling({ userId }) {
                 value={
                   user.officerSignature?.url ? (
                     <img
-                      src={`http://localhost:4000${user.officerSignature.url}`}
-                      alt="Officer Signature"
+src={getFileUrl(user.officerSignature?.url)}      
+                alt="Officer Signature"
                       className="inline-block h-auto w-28 rounded-md border border-slate-200 bg-white p-2"
                     />
                   ) : (

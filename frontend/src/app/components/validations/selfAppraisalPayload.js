@@ -16,8 +16,12 @@ export const createSelfAppraisalPayload = (formData) => {
       }))
     : [];
 
+  // Plain object return hota hai (FormData nahi).
+  // FormData SelfAppraisalForm.jsx mein bante hai.
   return {
-    currentFinancialYear: formData.financialYear,
+    currentFinancialYear:
+      formData.financialYear || formData.currentFinancialYear,
+
     responsibilities: formData.responsibilities,
 
     mouWeightage: toNumber(formData.mouWeightage),
@@ -37,7 +41,6 @@ export const createSelfAppraisalPayload = (formData) => {
     immovablePropertyReturnFiled: toBool(
       formData.immovablePropertyReturnFiled
     ),
-
     immovablePropertyReturnDate:
       formData.immovablePropertyReturnDate || null,
 

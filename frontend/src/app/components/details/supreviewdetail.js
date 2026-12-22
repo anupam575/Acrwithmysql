@@ -1,8 +1,18 @@
 import API from "../../../utils/axiosInstance";
 import { useEffect, useState } from "react";
 
-// 🔧 Backend base URL (hardcoded, no env variable used)
-const BACKEND_URL = "http://localhost:4000";
+// .env: NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1
+// Uploads /api/v1 ke bahar serve hoti hain, isliye /api/v1 hata dete hain.
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
+
+const getFileUrl = (file) => {
+  const raw = typeof file === "string" ? file : file?.url;
+  if (!raw) return null;
+  if (/^(https?:|blob:|data:)/i.test(raw)) return raw;
+  return `${BACKEND_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+};
 
 const InfoCard = ({ title, value }) => {
   return (
@@ -187,7 +197,7 @@ export default function ReviewView({ employeeId }) {
             {reviews.map((item, index) => (
               <button
                 type="button"
-                key={item._id}
+                key={item._id ?? item.id ?? index}
                 onClick={() => handleCardClick(index)}
                 className={`min-w-[245px] rounded-md border p-3 text-left transition ${
                   selectedCard === index
@@ -407,9 +417,9 @@ export default function ReviewView({ employeeId }) {
 
                   <div className="flex justify-center p-4 sm:p-6">
                     <div className="flex min-h-44 w-full max-w-md items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4">
-                      {currentItem?.officerSignature?.url ? (
+                      {getFileUrl(currentItem?.officerSignature) ? (
                         <img
-                          src={`${BACKEND_URL}${currentItem.officerSignature.url}`}
+                          src={getFileUrl(currentItem.officerSignature)}
                           alt="Reviewing Officer Signature"
                           className="max-h-36 max-w-full object-contain"
                         />

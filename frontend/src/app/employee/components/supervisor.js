@@ -4,8 +4,11 @@ import {
   useWatch,
 } from "react-hook-form";
 
-// 🔧 Backend base URL (hardcoded, no env variable used)
-const BACKEND_URL = "http://localhost:4000";
+// .env: NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1
+// Uploads /api/v1 ke bahar serve hoti hain, isliye /api/v1 hata dete hain.
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
 
 export function useObjectUrl(file) {
   const [url, setUrl] = React.useState(null);
@@ -30,8 +33,8 @@ export function useObjectUrl(file) {
 
       if (rawUrl) {
         // Agar backend already full URL de raha hai to wahi use karo,
-        // warna hardcoded backend URL ke saath prefix laga do
-        const fullUrl = rawUrl.startsWith("http")
+        // warna env se bana backend URL ke saath prefix laga do
+        const fullUrl = /^(https?:|blob:|data:)/i.test(rawUrl)
           ? rawUrl
           : `${BACKEND_URL}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
         setUrl(fullUrl);
@@ -45,7 +48,7 @@ export function useObjectUrl(file) {
 
     // String URL (relative path bhi ho sakta hai)
     if (typeof file === "string") {
-      const fullUrl = file.startsWith("http")
+      const fullUrl = /^(https?:|blob:|data:)/i.test(file)
         ? file
         : `${BACKEND_URL}${file.startsWith("/") ? "" : "/"}${file}`;
       setUrl(fullUrl);

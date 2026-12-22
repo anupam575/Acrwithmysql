@@ -11,6 +11,19 @@ import {
   Cancel,
 } from "@mui/icons-material";
 
+// .env: NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1
+// Uploads /api/v1 ke bahar serve hoti hain, isliye /api/v1 hata dete hain.
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
+
+const getFileUrl = (file) => {
+  const raw = typeof file === "string" ? file : file?.url;
+  if (!raw) return null;
+  if (/^(https?:|blob:|data:)/i.test(raw)) return raw;
+  return `${BACKEND_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+};
+
 export default function AcceptanceDashboarding({ employeeId }) {
   /* =====================================================
       STATE
@@ -225,7 +238,7 @@ export default function AcceptanceDashboarding({ employeeId }) {
             {data.map((item, index) => (
               <button
                 type="button"
-                key={item._id}
+                key={item._id ?? item.id ?? index}
                 onClick={() => handleCardClick(index)}
                 className={`min-w-[235px] rounded-md border p-3 text-left transition ${
                   selectedCard === index
@@ -430,9 +443,9 @@ export default function AcceptanceDashboarding({ employeeId }) {
 
                 <div className="p-4">
                   <div className="flex min-h-44 items-center justify-center rounded-md border border-dashed border-slate-300 bg-slate-50 p-4">
-                    {currentItem?.officerSignature?.url ? (
+                    {getFileUrl(currentItem?.officerSignature) ? (
                       <img
-                        src={`http://localhost:4000${currentItem.officerSignature.url}`}
+                        src={getFileUrl(currentItem.officerSignature)}
                         alt="Officer Signature"
                         className="max-h-32 max-w-full object-contain"
                       />

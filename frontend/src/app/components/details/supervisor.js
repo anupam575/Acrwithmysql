@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
 import API from "../../../utils/axiosInstance";
 
+// .env: NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1
+// Uploads /api/v1 ke bahar serve hoti hain, isliye /api/v1 hata dete hain.
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
+
+const getFileUrl = (file) => {
+  const raw = typeof file === "string" ? file : file?.url;
+  if (!raw) return null;
+  if (/^(https?:|blob:|data:)/i.test(raw)) return raw;
+  return `${BACKEND_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+};
+
 function useSupervisor(employeeId) {
   const [employeeData, setEmployeeData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -57,33 +70,37 @@ function useSupervisor(employeeId) {
   };
 }
 
-const InfoCard = ({ label, value, isImage = false }) => (
-  <div className="min-w-0 rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-300 hover:bg-white">
-    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">
-      {label}
-    </p>
+const InfoCard = ({ label, value, isImage = false }) => {
+  const imageUrl = isImage ? getFileUrl(value) : null;
 
-    {isImage ? (
-      value ? (
-        <div className="mt-3 flex min-h-36 items-center justify-center rounded-md border border-dashed border-slate-300 bg-white p-3">
-          <img
-            src={`http://localhost:4000${value.url}`}
-            alt={label}
-            className="max-h-28 w-full object-contain"
-          />
-        </div>
-      ) : (
-        <div className="mt-3 flex min-h-36 items-center justify-center rounded-md border border-dashed border-slate-300 bg-white text-sm font-semibold text-slate-400">
-          No Signature
-        </div>
-      )
-    ) : (
-      <p className="mt-1.5 whitespace-pre-wrap break-words text-sm font-semibold leading-5 text-slate-900">
-        {value || "N/A"}
+  return (
+    <div className="min-w-0 rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-300 hover:bg-white">
+      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">
+        {label}
       </p>
-    )}
-  </div>
-);
+
+      {isImage ? (
+        imageUrl ? (
+          <div className="mt-3 flex min-h-36 items-center justify-center rounded-md border border-dashed border-slate-300 bg-white p-3">
+            <img
+              src={imageUrl}
+              alt={label}
+              className="max-h-28 w-full object-contain"
+            />
+          </div>
+        ) : (
+          <div className="mt-3 flex min-h-36 items-center justify-center rounded-md border border-dashed border-slate-300 bg-white text-sm font-semibold text-slate-400">
+            No Signature
+          </div>
+        )
+      ) : (
+        <p className="mt-1.5 whitespace-pre-wrap break-words text-sm font-semibold leading-5 text-slate-900">
+          {value || "N/A"}
+        </p>
+      )}
+    </div>
+  );
+};
 
 export default function SupervisorDetailsViewing({ employeeId }) {
   const {
@@ -219,7 +236,7 @@ export default function SupervisorDetailsViewing({ employeeId }) {
             {employeeData?.map((record, index) => (
               <button
                 type="button"
-                key={record?._id}
+                key={record?._id ?? record?.id ?? index}
                 onClick={() => setActiveTab(index)}
                 className={`min-w-[260px] rounded-md border p-3 text-left transition ${
                   activeTab === index

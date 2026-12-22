@@ -57,15 +57,17 @@ export default function DashboardHeader({
   // AVATAR
   let avatar = "/default-avatar.png";
 
-  if (user?.profilePic) {
-    if (user.profilePic.startsWith("http")) {
-      avatar = user.profilePic;
-    } else {
-      avatar = `https://acrapi.disgenservices.in${user.profilePic}`;
-    }
-  } else if (user?.avatar) {
-    avatar = user.avatar;
+
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/\/+$/, "")
+  .replace(/\/api\/v1$/, "");
+if (user?.profilePic) {
+  if (user.profilePic.startsWith("http")) {
+    avatar = user.profilePic;
+  } else {
+    avatar = `${apiBaseUrl}${user.profilePic.startsWith("/") ? "" : "/"}${user.profilePic}`;
   }
+}
 
   const currentDate = new Date().toLocaleDateString("en-IN", {
     day: "2-digit",

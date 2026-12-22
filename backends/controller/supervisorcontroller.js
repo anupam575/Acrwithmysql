@@ -144,7 +144,9 @@ export const updateSupervisor = async (req, res) => {
     const data = inputData(req.body || {});
     delete data.department_id;
     delete data.reportingOfficerId;
-    const row = await prisma.supervisors.update({ where: { id: req.params.id }, data: { ...data, updatedAt: new Date() } });
+    // Naya signature aaya ho to hi columns update honge, warna purani image waisi hi rahegi
+    const file = req.files?.officerSignature?.[0];
+    const row = await prisma.supervisors.update({ where: { id: req.params.id }, data: { ...data, ...signatureFields(file), updatedAt: new Date() } });
     return res.status(200).json({ success: true, message: "Supervisor appraisal updated successfully", data: present(row) });
   } catch (err) { return serverError(res, err); }
 };
